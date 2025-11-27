@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Formative Quiz (Modules 5-6)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Set font and ensure full height for centering */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc; /* Light gray background */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to the top of the viewport */
+            padding-top: 2rem;
+        }
+        /* Custom scrollbar for better appearance on the review summary */
+        .overflow-y-auto::-webkit-scrollbar {
+            width: 8px;
+        }
+        .overflow-y-auto::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1; /* Gray-300 */
+            border-radius: 4px;
+        }
+        .option-btn {
+            /* Ensure the button content is always visible, even with long text */
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        /* Style for the finish button icon */
+        #next-button svg {
+            transition: transform 0.3s ease-in-out;
+        }
+        #next-button:not(.hidden) > svg:last-child {
+            /* Animation for the arrow icon */
+            animation: pulse-arrow 1.5s infinite;
+        }
+        @keyframes pulse-arrow {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+<div id="quiz-container" class="w-full max-w-3xl bg-white shadow-2xl rounded-xl p-6 sm:p-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-6 text-center">Physics Formative Quiz (Modules 5-6)</h1>
+    <p class="text-center text-sm text-gray-500 mb-4">Contains questions on Capacitance, Current, Resistance, and Circuits.</p>
+
+        <div class="mb-6">
+        <div id="progress-bar-container" class="h-2 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <p id="progress-text" class="text-sm text-gray-600 mt-2 text-center font-medium">Click "Start" to begin</p>
+    </div>
+
+        <div id="quiz-content" class="min-h-96 flex items-center justify-center">
+        <p class="text-center text-gray-500">Press Start to begin the quiz!</p>
+    </div>
+
+        <div class="flex justify-between items-center mt-8">
+        <button id="back-button" onclick="prevQuestion()" class="flex items-center text-indigo-600 hover:text-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 p-2 rounded-lg" disabled>
+            <svg class="w-6 h-6 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"></path></svg>
+            Back
+        </button>
+        <button id="next-button" onclick="nextQuestion()" class="flex items-center text-indigo-600 hover:text-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 p-2 rounded-lg hidden">
+            Next
+            <svg class="w-6 h-6 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+        </button>
+    </div>
+
+        <div id="restart-area" class="mt-8 text-center">
+        <button onclick="startQuiz(true)" class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+            Start
+        </button>
+    </div>
+</div>
+
+<script>
+    // --- QUIZ DATA (Modules 5 & 6 - Capacitance, Current, Resistance, Circuits) ---
+    const quizData = [
+        {
+            q: "If both the plate area and the plate separation of a parallel-plate capacitor are doubled, the capacitance is:",
+            a: "unchanged",
+            o: ["Doubled", "Halved", "one-fourth the original", "unchanged"]
+        },
+        {
+            q: "In the capacitor, the dielectric can be made out of all sorts of ____________ materials and the plates are made of a ____________ material.",
+            a: "insulating, conductive",
+            o: ["conductive, conductive", "conductive, insulating", "insulating, insulating", "insulating, conductive"]
+        },
+        {
+            q: "Which one of the following statements is true concerning capacitors of unequal capacitance connected in series?",
+            a: "The total voltage supplied by the battery is the sum of the voltages across each capacitor.",
+            o: ["The equivalent capacitance of the circuit is the sum of the individual capacitances.", "The total positive charge in the circuit is the sum of the positive charges on each capacitor.", "Each capacitor holds a different amount of charge.", "The total voltage supplied by the battery is the sum of the voltages across each capacitor."]
+        },
+        {
+            q: "The effective capacitance of a capacitor is reduced when capacitors are connected in",
+            a: "series",
+            o: ["series-parallel combination", "parallel", "series", "none of the above"]
+        },
+        {
+            q: "An electric current of 50 A is the same as:",
+            a: "50 C/sec",
+            o: ["50 V/C", "50 J/C", "50 w/sec", "50 C/sec"]
+        },
+        {
+            q: "Which one of the following combinations of units is equivalent to the ohm?",
+            a: "Js/C²",
+            o: ["W/A", "J/s", "Js/C²", "V/C", "A/J"]
+        },
+        {
+            q: "Internal resistance of ideal voltage source is",
+            a: "zero",
+            o: ["infinite", "100 ohms", "zero", "finite"]
+        },
+        {
+            q: "Which of the following quantities remain the same in all parts of a series circuit?",
+            a: "current",
+            o: ["Current", "Voltage", "Power", "Resistance"]
+        },
+        {
+            q: "What is the basic law that has to be followed in order to analyze a circuit?",
+            a: "Kirchhoff’s law",
+            o: ["Newton’s laws", "Kirchhoff’s law", "Faraday’s laws", "Ampere’s laws"]
+        },
+        {
+            q: "The quantity of charge q (in coulombs) that has passed through a surface of area 2.00 cm² varies with time according to the equation q= 4t³ + 5t +6s, where t is in seconds. What is the instantaneous current through the surface at t = 1.00 s?",
+            a: "17 A",
+            o: ["10 A", "17 A", "27 A", "5 A"]
+        },
+        {
+            q: "A resistor dissipates 1.5 W when it is connected to a battery with a potential difference of 12 V. What is the resistance of the resistor?",
+            a: "96 Ω",
+            o: ["96 Ω", "8 Ω", "220 Ω", "0.13 Ω", "18 Ω"]
+        },
+        {
+            q: "Three 3Ω resistors are connected to form a triangle. What is the resistance between any two of the corners?",
+            a: "2 ohms",
+            o: ["2 ohms", "3 ohms", "6 ohms", "9 ohms"]
+        },
+        {
+            q: "The plates of a parallel plate capacitor each have an area of 0.3m² and are separated by a distance of 0.041 m. They are charged until the potential difference between the plates is 3,033 V. The charged capacitor is then isolated. Determine the value of the capacitance in picoFarad. (Numerical Answer only. Round off to three (3) decimal places.)",
+            a: "104.165",
+            o: ["104.165"]
+        },
+        {
+            q: "A circuit contains two capacitors in series, with capacitances of 7 F and 4F. What is the equivalent capacitance of this circuit? (Numerical Answer only. Round off to three (3) decimal places.)",
+            a: "2.545",
+            o: ["2.545"]
+        },
+        {
+            q: "If the charge on a parallel-plate capacitor is doubled:",
+            a: "the capacitance is doubled",
+            o: ["the electric field is halved", "the capacitance is halved", "the capacitance is doubled", "the electric field is doubled"]
+        },
+        {
+            q: "The capacitance of a parallel-plate capacitor depends on which of the following?\n\nI. The plate area\nII. The plate separation\nIII. The voltage of the capacitor",
+            a: "I and II only",
+            o: ["II and III only", "II only", "III only", "I and II only"]
+        },
+        {
+            q: "Which of the following is true for capacitors connected together in parallel?",
+            a: "All capacitors in parallel have the same voltage across their plates",
+            o: ["All capacitors in parallel store the same amount of charge", "All capacitors in parallel have the same voltage across their plates", "All capacitors in parallel have the same current through them", "All capacitors in parallel must have the same capacitance"]
+        },
+        {
+            q: "If the voltage across a fixed value of resistance is increased five times, what does the current do?",
+            a: "It increases by a factor of five.",
+            o: ["It decreases by a factor of five.", "It stays the same", "It increases by a factor of five.", "not enough information", "becomes infinite"]
+        },
+        {
+            q: "Which one of the following statements concerning resistance is true?",
+            a: "The resistance of a metal wire changes with temperature.",
+            o: ["The resistance of a semiconductor increases with temperature.", "Resistance is a property of resistors, but not conductors.", "The resistance of a wire is inversely proportional to the length of the wire.", "The resistance of a metal wire changes with temperature.", "The resistance is the same for all samples of the same material."]
+        },
+        {
+            q: "The current through a certain heater wire is found to be fairly independent of its temperature. If the current through the heater wire is doubled, the amount of energy delivered by the heater in a given time interval will",
+            a: "increase by a factor of four.",
+            o: ["decrease by a factor of two.", "increase by a factor of two.", "increase by a factor of four.", "decrease by a factor of four.", "increase by a factor of eight"]
+        },
+        {
+            q: "The algebraic sum of voltages around any closed path in a network is equal to ____________",
+            a: "0",
+            o: ["1", "Infinity", "0", "Negative Polarity"]
+        },
+        {
+            q: "When a light bulb is connected to a 4.5 V battery, a current of 0.16 A passes through the bulb filament. What is the resistance of the filament?",
+            a: "28 Ω",
+            o: ["0.72 Ω", "9.3 Ω", "1.4 Ω", "28 Ω", "440 Ω"]
+        },
+        {
+            q: "A 4-A current is maintained in a simple circuit with a total resistance of 2 Ω. How much energy is delivered in 3 seconds?",
+            a: "96 J",
+            o: ["96J", "3J", "12J", "24J", "6J"]
+        },
+        {
+            q: "Three resistors, 50- ohms, 100-ohms, 200-ohms, are connected in series in a circuit. What is the equivalent resistance of this combination of resistors?",
+            a: "350 ohms",
+            o: ["350 ohms", "120 ohms", "29 ohms", "200 ohms", "250 ohms"]
+        },
+        {
+            q: "If the capacitance is 39μF, and the voltage difference across the capacitor terminals is 7V, what is. the energy stored in that capacitor in microjoules? (Numerical Answer only)",
+            a: "1078",
+            o: ["1078"]
+        },
+        {
+            q: "A 24-uF capacitor and a 26-uF capacitor are connected in parallel, and charged to a potential difference of 66V. How much energy is then stored in this capacitor combination? (Numerical Answer only)",
+            a: "0.109",
+            o: ["0.109"]
+        },
+        {
+            q: "What happens with the capacitance of a capacitor when the distance between the two plates is doubled?",
+            a: "Is halved",
+            o: ["Remains the same", "Is doubled", "Reduces to zero", "Is halved"]
+        },
+        {
+            q: "The greater the distance between the plates of a capacitor, the smaller the capacitance value.",
+            a: "TRUE",
+            o: ["True", "False"]
+        },
+        {
+            q: "Capacitors C1 and C2 are connected in parallel and a potential difference is applied to the combination. If the capacitor that is equivalent to the combination has the same potential difference, then the charge on the equivalent capacitor is the same as:",
+            a: "the sum of the charges on C1 and C2",
+            o: ["the difference of the charges on C1 and C2", "the sum of the charges on C1 and C2", "the product of the charges on C1 and C2", "the charge on C1"]
+        },
+        {
+            q: "What is the value of equivalent capacitance of parallel capacitor circuit",
+            a: "sum of all individual capacitors",
+            o: ["sum of all individual capacitors", "quotient of all individual capacitors", "product of all individual capacitors"]
+        },
+        {
+            q: "A cylindrical wire has a radius r and length l. If both r and l, are doubled, then the resistance of the wire _______",
+            a: "Decrease",
+            o: ["Remains the same", "Increase", "Becomes zero", "Decrease"]
+        },
+        {
+            q: "Energy is defined as the ability to",
+            a: "produce heat, sound and light",
+            o: ["produce sound", "produce light", "produce heat, sound and light", "produce heat"]
+        },
+        {
+            q: "200 resistors of 200 Ω each are connected in parallel. Their equivalent resistance will be",
+            a: "1 ohm",
+            o: ["200 ohms", "400 ohms", "4 ohms", "1 ohm"]
+        },
+        {
+            q: "The sum of the voltages over any closed loop is equal to __________",
+            a: "0 V",
+            o: ["1 V", "Infinity", "2 V", "0 V"]
+        },
+        {
+            q: "An extension cord 20 m long uses no. 12 gauge copper wire (cross-sectional area 0.033 cm², resistivity 1.7 x 10⁻⁸ ohm m). What is its resistance?",
+            a: "0.10 ohm",
+            o: ["0.10 ohm", "100 ohms", "10 ohms", "1 ohm"]
+        },
+        {
+            q: "How many electrons flow through a battery that delivers a current of 3.0 A for 12 s?",
+            a: "2.2 x 10²⁰",
+            o: ["2.2 x 10^20", "4.8 x 10^15", "36", "4", "6.4 x 10^18"]
+        },
+        {
+            q: "A 21-uF capacitor and a 32-uF capacitor are connected in parallel, and charged to a potential difference of 61V. How much energy is then stored in this capacitor combination? (Numerical Answer only)",
+            a: "0.099",
+            o: ["0.099"]
+        },
+        {
+            q: "Select the equation below that represents the relationship between charge, capacitance, and voltage for a capacitor.",
+            a: "Q = CV",
+            o: ["V = IR", "Q = CV", "C = QV"]
+        },
+        {
+            q: "The total capacitance of two capacitors connected in series is _____________ the lowest value capacitor",
+            a: "less than",
+            o: ["greater than", "reciprocal of", "less than", "equal to"]
+        },
+        {
+            q: "If current through a resistance is halved",
+            a: "the voltage is halved",
+            o: ["the resistance is halved", "the voltage is halved", "the voltage doubles", "the voltage quadrupled"]
+        },
+        {
+            q: "Ohm’s law describes the mathematical relationship between",
+            a: "resistance, voltage and current",
+            o: ["resistance, voltage and current", "energy, power and charge", "ohms, kilohms and megaohms", "resistor size and resistor value"]
+        },
+        {
+            q: "Internal resistance of ideal current source is",
+            a: "infinite",
+            o: ["zero", "finite", "100 ohms", "infinite"]
+        },
+        {
+            q: "Which is a correct statement of Kirchhoff's junction law?",
+            a: "The total current entering a junction is equal to the total current leaving the junction",
+            o: ["The total current through the resistors is the sum of the current through each resistor.", "The total current entering a junction is equal to the total current leaving the junction", "The sum of currents around any closed loop in a circuit is zero", "The total voltage entering a junction is equal to the total voltage leaving the junction", "The sum of voltages around any closed loop in a circuit is zero"]
+        },
+        {
+            q: "A 10-A current is maintained in a simple circuit with a total resistance of 200Ω. What net charge passes through any point in the circuit during a 1-minute interval?",
+            a: "600 C",
+            o: ["1200 C", "500 C", "400 C", "600 C", "200 C"]
+        },
+        {
+            q: "A 50 V battery is connected across a 10 Ω resistor and a current of 4 .76 A flows. The internal resistance of the battery is:",
+            a: "0.5 ohm",
+            o: ["0.2 ohm", "0.5 ohm", "0.1 ohm", "0.3 ohm"]
+        },
+        {
+            q: "Two 1 kΩ, 1 W resistors are connected in series. Their combine resistance and wattage will be",
+            a: "2 kΩ, 1 W.",
+            o: ["1 kΩ, 1 W", "2 kΩ, 0.5 W", "0.5 kΩ, 2 W.", "2 kΩ, 1 W."]
+        },
+        {
+            q: "A parallel plate air capacitor has a capacitance of 9 pF. If the plates are 6mm apart, what is the area of the plates in square mm? (Numerical Answer only. Round off to four (4) decimal places.)",
+            a: "1807.0928",
+            o: ["1807.0928"]
+        },
+        {
+            q: "A circuit contains two capacitors in series, with capacitances of 2 F and 9F. What is the equivalent capacitance of this circuit? (Numerical Answer only. Round off to three (3) decimal places.)",
+            a: "2.545",
+            o: ["2.545"]
+        },
+        {
+            q: "When the voltage across a capacitor is tripled, the stored charge",
+            a: "Triples",
+            o: ["Triples", "stays the same", "doubles", "is cut to one-third"]
+        },
+        {
+            q: "The greater the distance between the plates of a capacitor, the smaller the capacitance value.",
+            a: "True",
+            o: ["True", "False"]
+        },
+        {
+            q: "The total capacitance of two capacitors connected in series is _____________ the lowest value capacitor",
+            a: "Less than",
+            o: ["reciprocal of", "greater than", "less than", "equal to"]
+        },
+        {
+            q: "Devices of higher power used at home have lower resistance. (True/ False?)",
+            a: "true",
+            o: ["True", "False"]
+        },
+        {
+            q: "Which one of the following statements concerning resistors in series is true?",
+            a: "The current through each resistor is the same.",
+            o: ["The total current through the resistors is the sum of the current through each resistor.", "The power dissipated by each resistor is the same.", "The current through each resistor is the same.", "The voltage across each resistor is the same.", "The rate at which charge flows through each resistor depends on its resistance."]
+        },
+        {
+            q: "The sum of the voltages over any closed loop is equal to __________",
+            a: "0 V",
+            o: ["2 V", "0 V", "Infinity", "1 V"]
+        },
+        {
+            q: "The current through a certain heater wire is found to be fairly independent of its temperature. If the current through the heater wire is doubled, the amount of energy delivered by the heater in a given time interval will",
+            a: "increase by a factor of four.",
+            o: ["decrease by a factor of two.", "decrease by a factor of four.", "increase by a factor of two.", "increase by a factor of eight", "increase by a factor of four."]
+        },
+        {
+            q: "If the capacitor is CONNECTED to the battery, what remains constant if the area of the metal plates is increased?",
+            a: "Voltage across the metal plates",
+            o: ["Charge stored in the capacitor", "Voltage across the metal plates", "Energy stored in the capacitor", "Capacitance"]
+        },
+        {
+            q: "Which of the following is true for capacitors connected in series?",
+            a: "Capacitors in series all store the same amount of charge",
+            o: ["Capacitors in series must have a lower capacitance than capacitors in parallel", "Capacitors in series all have the same capacitance", "Capacitors in series all store the same amount of charge", "Capacitors in series all have the same voltage across their plates"]
+        },
+        {
+            q: "For accurate measurements, the resistance of a voltmeter should be",
+            a: "as large as possible",
+            o: ["infinite", "equal to the resistance", "as large as possible", "as small as possible"]
+        },
+        {
+            q: "What would be the correct junction law equation for the junction shown below?",
+            a: "I3 = I1 +I2",
+            o: ["I3 = I1 +I2", "I1 = I3 + I2", "I1 + I3 = I2", "I2 = I1 + I3", "I3 + I1 + I2 = 0"],
+            img: "assets/image7.png"
+        },
+        {
+            q: "A current of 5A flows in a resistor of 2 ohms. Calculate the energy dissipated in 300 seconds in the resistor.",
+            a: "15kJ",
+            o: ["15J", "15000kJ", "15kJ", "1500J"]
+        },
+        {
+            q: "What is the total power dissipated in the two resistors in the circuit shown?",
+            a: "15W",
+            o: ["10W", "67W", "33W", "15W", "670W"],
+            img: "assets/image6.png"
+        },
+        {
+            q: "Five resistors are connected as shown in the diagram. The potential difference between points A and B is 15 V. What is the equivalent resistance between the points A and B?",
+            a: "8.7 Ω",
+            o: ["11.1 Ω", "10.4 Ω", "4.8 Ω", "8.7 Ω", "1.5 Ω"],
+            img: "assets/image5.png"
+        },
+        {
+            q: "If the capacitance is 37μF, and the voltage difference across the capacitor terminals is 7V, what is the energy stored in that capacitor in microjoules? (Numerical Answer only)",
+            a: "648",
+            o: ["648"]
+        },
+        {
+            q: "Given the network of capacitors with C2 and C3 in series and these are in parallel with C1. The capacitors C1 =2 pF, C2= 4 pF, and C3 = 6 pF. If a 11 V potential difference is across the network, what is the total charge in picocoulombs? (Numerical Answer only. Round off to three (3) decimal places.)",
+            a: "48.400",
+            o: ["48.400"]
+        },
+        {
+            q: "The capacitance of a parallel-plate capacitor depends on which of the following? I. The plate area II. The plate separation III. The voltage of the capacitor",
+            a: "I and II only",
+            o: ["II and III only", "III only", "I and II only", "II only"]
+        },
+        {
+            q: "Resistivity of a wire depends on its",
+            a: "material",
+            o: ["length", "cross section area", "material", "diameter"]
+        },
+        {
+            q: "A cylindrical wire has a radius r and length l. If both r and l, are doubled, then the resistance of the wire _______",
+            a: "Decrease",
+            o: ["Remains the same", "Increase", "Becomes zero", "Decrease"]
+        },
+        {
+            q: "Which of the following is the SI unit of power?",
+            a: "J/s(joules per second)",
+            o: ["Ws(watt-second)", "J/h(joules per hour)", "J/s(joules per second)", "kW(kilo-watt)"]
+        },
+        {
+            q: "A junction where two (or) more than two network elements meet is known as a ______________",
+            a: "Node",
+            o: ["Mesh", "Branch", "Loop", "Node"]
+        },
+        {
+            q: "Suppose you wish to fabricate a uniform wire from 1.00 g of copper. If the wire is to have a resistance of R = 0.500 ohm and all the copper is to be used, what must be the the diameter of this wire?",
+            a: "1.82 m",
+            o: ["2.5 m", "1.5 m", "280 m", "1.82 m"]
+        },
+        {
+            q: "Suppose your portable DVD player draws a current of 350 mA at 6.00 V. How much power does the player require?",
+            a: "2.10 W",
+            o: ["58.33 W", "2.10 kW", "17.14 kW", "2.10 W"]
+        },
+        {
+            q: "The figure shows a circuit. The switch S can be closed on either point A or C, but not both at the same time. Use the following quantities: V1 = V2 = 12 V; R1 = R4 = 1.0 Ω; R2 = R3 = 2.0 Ω. At what rate is energy dissipated by R1 when the switch S is closed on A?",
+            a: "36W",
+            o: ["36W", "144W", "4W", "1W", "9W"],
+            img: "assets/image4.png"
+        },
+        {
+            q: "Calculate the total current output to the load resistor by this set of parallel-connected current sources as shown above.",
+            a: "27 mA",
+            o: ["27 mA", "2 mA", "300 mA", "10 mA", "15 mA"],
+            img: "assets/image3.png"
+        },
+        {
+            q: "Given the network of capacitors with C2 and C3 in series and these are in parallel with C1. The capacitors C1 =1 pF, C2= 3 pF, and C3 = 7 pF. If a 12 V potential difference is across the network, what is the total charge in picocoulombs? (Numerical Answer only. Round off to three (3) decimal places.)",
+            a: "48.4",
+            o: ["48.4"]
+        },
+        {
+            q: "Capacitance is directly proportional to:",
+            a: "The area of the plates",
+            o: ["The distance between the plates", "The area of the plates", "The dielectric strength", "The charge multiplied by the applied voltage"]
+        },
+        {
+            q: "A circuit contains two capacitors in series, with capacitances of 9 F and 14F. What is the equivalent capacitance of this circuit? (Numerical Answer only. Round off to three (3) decimal places.)",
+            a: "3.333",
+            o: ["3.333"]
+        },
+        {
+            q: "The total capacitance of two capacitors connected in series is _____________ the lowest value capacitor",
+            a: "Less than",
+            o: ["reciprocal of", "greater than", "less than", "equal to"]
+        },
+        {
+            q: "Wire B has twice the length and twice the radius of wire A. Both wires are made from the same material. If wire A has a resistance R, what is the resistance of wire B?",
+            a: "½ R",
+            o: ["¼ R", "R", "2R", "½ R", "4R"]
+        },
+        {
+            q: "When does an incandescent lightbulb carry more current?",
+            a: "immediately after it is turned on and the glow of the metal filament is increasing",
+            o: ["after it has been on for a few milliseconds and the glow is steady?", "every time", "just after it has been turned on", "immediately after it is turned on and the glow of the metal filament is increasing"]
+        },
+        {
+            q: "Which of the following is NOT a type of energy source?",
+            a: "rheostat",
+            o: ["battery", "solar cell", "rheostat", "generator"]
+        },
+        {
+            q: "Given the figure shown below. Calculate the power in the 20 ohm resistance.",
+            a: "2 kW",
+            o: ["2W", "2000kW", "200kW", "2 kW"],
+            img: "assets/image2.png"
+        },
+        {
+            q: "Jason’s circuit has a 24- ohm resistor that is connected in series to two 12- ohm resistors that are connected in parallel. Joana’s circuit has three identical resistors wired in parallel. If the equivalent resistance of Jason’s circuit is the same as that of Joana’s circuit, determine the value of Joana’s resistors.",
+            a: "90 ohms",
+            o: ["90 ohms", "30 ohms", "48 ohms", "12 ohms", "24 ohms"]
+        },
+        {
+            q: "The energy stored in the capacitor can be find by using this equation EXCEPT:",
+            a: "½(RC2)",
+            o: ["½(RC2)", "½(QV)", "½(CV2)", "½(Q2/C)"]
+        },
+        {
+            q: "If the voltage across a resistance doubles:",
+            a: "the current is doubled",
+            o: ["the current is halved", "the current is unchanged", "the current is doubled", "the resistance doubles"]
+        },
+        {
+            q: "KCL is based on the fact that",
+            a: "There cannot be an accumulation of charge at a node.",
+            o: ["There is a possibility for a node to store energy.", "There cannot be an accumulation of charge at a node.", "Charge accumulation is possible at node", "Charge accumulation may or may not be possible"]
+        },
+        {
+            q: "Three resistors, 6.0-ohm ,9.0-ohm, 15-ohm, are connected in parallel in a circuit. What is the equivalent resistance of this combination of resistors?",
+            a: "2.9 ohms",
+            o: ["30 ohms", "30 ohms", "2.9 ohms", "0.34 ohms"]
+        },
+        {
+            q: "Given the circuit shown below, calculate the amount of voltage between test points TP2 and TP4.",
+            a: "22.22 V",
+            o: ["11.11 V", "38.05 V", "15.83 V", "22.22 V", "6.32 V"],
+            img: "assets/image1.png"
+        }
+    ];
+
+    // --- STATE VARIABLES ---
+    let shuffledQuestions = [];
+    let currentQuestionIndex = 0;
+    // Stores the user's answer for each question index
+    let userAnswers = {}; 
+
+    // DOM Elements
+    const quizContent = document.getElementById('quiz-content');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const backButton = document.getElementById('back-button');
+    const nextButton = document.getElementById('next-button');
+    const restartArea = document.getElementById('restart-area');
+
+    // --- UTILITY FUNCTIONS ---
+
+    /**
+     * Shuffles an array in place (Fisher-Yates algorithm).
+     * @param {Array} array
+     */
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // --- QUIZ LOGIC ---
+
+    /**
+     * Renders the current question and options.
+     */
+    function renderQuestion() {
+        if (currentQuestionIndex >= shuffledQuestions.length) {
+            showResults();
+            return;
+        }
+
+        const questionData = shuffledQuestions[currentQuestionIndex];
+        const questionNumber = currentQuestionIndex + 1;
+        const totalQuestions = shuffledQuestions.length;
+        const userAnswer = userAnswers[currentQuestionIndex];
+        const isAnswered = !!userAnswer;
+
+        // Shuffle options if it's the first time viewing the question
+        if (!questionData.shuffledOptions) {
+            // Create a copy of options for shuffling
+            questionData.shuffledOptions = [...questionData.o];
+            shuffleArray(questionData.shuffledOptions);
+        }
+
+        // Reset content to ensure the question and options are centered vertically if they are short
+        quizContent.classList.remove('flex', 'items-center', 'justify-center');
+        quizContent.style.minHeight = '24rem'; // min-h-96 in Tailwind is 24rem
+
+        let optionsHtml = questionData.shuffledOptions.map((option) => {
+            // Base classes
+            let classes = "option-btn block w-full text-left px-4 py-3 mb-3 border rounded-lg transition duration-150 ease-in-out";
+            // Escape single quotes in the option text for use in the onclick function
+            let safeOption = option.replace(/'/g, "\\'"); 
+            let onClick = `selectAnswer(this, '${safeOption}')`;
+            let feedbackIcon = '';
+
+            if (isAnswered) {
+                // If answered, disable clicks and apply feedback colors
+                onClick = '';
+                classes += " cursor-default text-gray-700";
+
+                if (option === questionData.a) {
+                    // Correct Answer (Green)
+                    classes += ' border-green-500 bg-green-100 shadow-md';
+                    feedbackIcon = '<span class="ml-2 text-green-700 font-bold">✓ Correct!</span>';
+                } else if (option === userAnswer) {
+                    // Selected but Incorrect (Red)
+                    classes += ' border-red-500 bg-red-100 shadow-md';
+                    feedbackIcon = '<span class="ml-2 text-red-700 font-bold">✕ Your Answer</span>';
+                } else {
+                    // Unselected wrong answer (Gray)
+                    classes += ' border-gray-200 bg-white opacity-70';
+                }
+            } else {
+                // Unanswered (Normal state)
+                classes += " border-gray-200 bg-white text-gray-700 hover:bg-indigo-50 hover:border-indigo-400 cursor-pointer active:bg-indigo-100";
+            }
+
+            return `<button data-option="${option}" onclick="${onClick}" class="${classes.trim()} flex justify-between items-center text-base sm:text-lg">
+                        <span class="mr-4">${option}</span>
+                        ${feedbackIcon}
+                    </button>`;
+        }).join('');
+
+        const imageHtml = questionData.img ? `
+            <div class="w-full flex justify-center mb-6">
+                <img src="${questionData.img}" alt="Diagram for question ${questionNumber}" class="max-h-64 w-auto object-contain rounded" />
+            </div>
+        ` : '';
+
+        const html = `
+            <p class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6 leading-relaxed">
+                <span class="text-indigo-600 mr-2">${questionNumber}.</span> ${questionData.q}
+            </p>
+            ${imageHtml}
+            <div id="options-container">
+                ${optionsHtml}
+            </div>
+        `;
+
+        quizContent.innerHTML = html;
+
+        updateNavigation();
+        updateProgress();
+    }
+
+    /**
+     * Handles the user selecting an answer.
+     * @param {HTMLElement} selectedButton - The button element clicked.
+     * @param {string} selectedOption - The text of the selected option.
+     */
+    function selectAnswer(selectedButton, selectedOption) {
+        // Only allow selection if not already answered
+        if (userAnswers[currentQuestionIndex]) return;
+
+        userAnswers[currentQuestionIndex] = selectedOption;
+
+        // Re-render the question to apply the feedback styling
+        renderQuestion(); 
+    }
+
+    /**
+     * Moves to the next question.
+     */
+    function nextQuestion() {
+        if (currentQuestionIndex < shuffledQuestions.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else if (currentQuestionIndex === shuffledQuestions.length - 1) {
+            showResults();
+        }
+    }
+
+    /**
+     * Moves to the previous question.
+     */
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderQuestion();
+        }
+    }
+
+    /**
+     * Updates the state of the navigation buttons.
+     */
+    function updateNavigation() {
+        backButton.disabled = currentQuestionIndex === 0;
+        nextButton.disabled = false; // Always allow moving forward
+
+        if (currentQuestionIndex === shuffledQuestions.length - 1) {
+            nextButton.innerHTML = 'Finish <svg class="w-6 h-6 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-9 0V3h4m-4 2h4"></path></svg>';
+        } else {
+            nextButton.innerHTML = 'Next <svg class="w-6 h-6 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>';
+        }
+        // Ensure buttons are visible during the quiz phase
+        backButton.classList.remove('hidden');
+        nextButton.classList.remove('hidden');
+    }
+
+    /**
+     * Updates the progress bar and text.
+     */
+    function updateProgress() {
+        const total = shuffledQuestions.length;
+        const current = currentQuestionIndex + 1;
+        // Calculate progress based on how many questions the user has viewed (to the current index)
+        const percentage = (current / total) * 100; 
+
+        progressBar.style.width = `${percentage}%`;
+        progressText.textContent = `Question ${current} of ${total}`;
+    }
+
+    /**
+     * Calculates and displays the final results.
+     */
+    function showResults() {
+        let score = 0;
+        const total = shuffledQuestions.length;
+
+        shuffledQuestions.forEach((qData, index) => {
+            if (userAnswers[index] && userAnswers[index] === qData.a) {
+                score++;
+            }
+        });
+
+        const scorePercentage = ((score / total) * 100).toFixed(0);
+
+        const html = `
+            <div class="text-center py-12">
+                <h2 class="text-4xl font-extrabold text-indigo-600 mb-4">Quiz Complete!</h2>
+                <p class="text-5xl font-extrabold text-gray-900 mb-4">${score} / ${total}</p>
+                <p class="text-2xl font-medium text-gray-700 mb-8">Your Score: <span class="text-indigo-600">${scorePercentage}%</span></p>
+
+                <div class="bg-gray-50 p-6 rounded-xl shadow-inner max-h-80 overflow-y-auto">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3 border-b pb-2">Review Summary</h3>
+                    <ul class="space-y-3 text-left">
+                        ${shuffledQuestions.map((q, i) => {
+                            const userAns = userAnswers[i];
+                            const isCorrect = userAns === q.a;
+                            const statusClass = isCorrect ? 'text-green-600' : 'text-red-600';
+                            const icon = isCorrect ? '✓' : '✕';
+                            const userDisplay = userAns ? userAns : '<span class="italic text-gray-500">Not Answered</span>';
+                            
+                            // Truncate question text for summary
+                            const shortQuestion = q.q.length > 70 ? q.q.substring(0, 70) + '...' : q.q;
+
+                            return `
+                                <li class="text-sm border-b border-gray-200 pb-2 last:border-b-0">
+                                    <p class="flex items-start">
+                                        <span class="${statusClass} font-bold text-lg mr-2">${icon}</span>
+                                        <span class="text-gray-900 font-medium flex-1">${shortQuestion}</span>
+                                    </p>
+                                    <p class="text-xs ml-6 mt-1">
+                                        <span class="font-light">Your Answer:</span> <span class="${isCorrect ? 'text-gray-700' : 'text-red-500 font-semibold'}">${userDisplay}</span>
+                                    </p>
+                                    ${!isCorrect ? `<p class="text-xs ml-6 mt-0.5 text-green-700 font-semibold">Correct: ${q.a}</p>` : ''}
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                </div>
+            </div>
+        `;
+        quizContent.innerHTML = html;
+        progressBar.style.width = '100%';
+        progressText.textContent = `Completed! Final Score: ${score} / ${total}`;
+
+        // Hide navigation, show restart button
+        backButton.classList.add('hidden');
+        nextButton.classList.add('hidden');
+        restartArea.classList.remove('hidden');
+    }
+
+    /**
+     * Initializes or restarts the quiz.
+     * @param {boolean} isRestart - Flag to indicate if it's a restart.
+     */
+    function startQuiz(isRestart = false) {
+        // Reset state
+        currentQuestionIndex = 0;
+        userAnswers = {};
+
+        // Shuffle questions
+        shuffledQuestions = [...quizData];
+        shuffleArray(shuffledQuestions);
+
+        // Reset UI visibility
+        backButton.classList.remove('hidden');
+        nextButton.classList.remove('hidden');
+        restartArea.classList.add('hidden');
+
+        // Initial render logic
+        if (isRestart) {
+            // Provide a quick visual feedback on restart
+            quizContent.classList.add('flex', 'items-center', 'justify-center');
+            quizContent.innerHTML = '<div class="text-center py-12 text-xl text-indigo-600 font-semibold">Starting Quiz...</div>';
+            
+            // Wait for a brief moment before rendering the first question
+            setTimeout(renderQuestion, 500); 
+        } else {
+            // Initial load state before the user clicks start
+            quizContent.classList.add('flex', 'items-center', 'justify-center');
+            progressBar.style.width = '0%';
+            progressText.textContent = `Ready to start. ${quizData.length} questions in total.`;
+            // Hide navigation controls initially
+            backButton.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            restartArea.classList.remove('hidden');
+        }
+    }
+
+    // --- INITIALIZATION ---
+    window.onload = () => {
+        // Set up the initial state to prompt the user to start the quiz
+        startQuiz(false); 
+    };
+</script>
+
+</body>
+</html>
